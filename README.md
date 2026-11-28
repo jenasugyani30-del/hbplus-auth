@@ -1,6 +1,8 @@
 # HBPlus Auth — Cross-Platform Google OAuth App
 
-A React Native (Expo) application that runs on **Android, iOS, and Web** with Google Authentication restricted to a specific email domain (`@hbplus.fit`).
+A cross-platform application built with **React Native + Expo** that runs on **Android, iOS, and Web** with Google Authentication restricted to a specific email domain (`@hbplus.fit`).
+
+🔗 **Live Demo:** https://hbplus-auth-pi.vercel.app
 
 ---
 
@@ -9,11 +11,12 @@ A React Native (Expo) application that runs on **Android, iOS, and Web** with Go
 | Layer | Technology |
 |---|---|
 | Framework | React Native + Expo (SDK 51) |
-| Web support | React Native for Web |
-| Auth | Firebase Authentication (Google OAuth 2.0) |
-| Database | Firebase Firestore (user storage + roles) |
-| Navigation | React Navigation v6 (protected routes) |
+| Web Support | React Native for Web |
+| Authentication | Firebase Authentication (Google OAuth 2.0) |
+| Database | Firebase Firestore |
+| Navigation | React Navigation v6 |
 | Mobile OAuth | expo-auth-session |
+| Deployment | Vercel |
 
 ---
 
@@ -23,22 +26,21 @@ A React Native (Expo) application that runs on **Android, iOS, and Web** with Go
 hbplus-auth/
 ├── src/
 │   ├── components/
-│   │   └── GoogleSignInButton.js   # Cross-platform sign-in button
+│   │   └── GoogleSignInButton.js   # Cross-platform Google sign-in button
 │   ├── config/
-│   │   ├── firebase.js             # Firebase init (fill your keys here)
-│   │   └── domain.js               # ALLOWED_DOMAIN constant
+│   │   ├── firebase.js             # Firebase initialization
+│   │   └── domain.js               # Allowed domain configuration
 │   ├── context/
-│   │   └── AuthContext.js          # Global auth state + sign-in logic
+│   │   └── AuthContext.js          # Global auth state management
 │   ├── navigation/
-│   │   └── AppNavigator.js         # Protected route switching
+│   │   └── AppNavigator.js         # Protected route navigation
 │   └── screens/
-│       ├── LoginScreen.js
-│       ├── DashboardScreen.js
-│       └── LoadingScreen.js
-├── web/
-│   └── index.html
-├── App.js
-├── app.json
+│       ├── LoginScreen.js          # Login page UI
+│       ├── DashboardScreen.js      # Dashboard page UI
+│       └── LoadingScreen.js        # Loading spinner screen
+├── App.js                          # Root component
+├── app.json                        # Expo configuration
+├── vercel.json                     # Vercel deployment config
 └── package.json
 ```
 
@@ -46,65 +48,66 @@ hbplus-auth/
 
 ## Setup Instructions
 
-### 1. Clone & install
+### 1. Clone the repository
 
 ```bash
-git clone https://github.com/YOUR_USERNAME/hbplus-auth.git
+git clone https://github.com/jenasugyani30-del/hbplus-auth.git
 cd hbplus-auth
+```
+
+### 2. Install dependencies
+
+```bash
 npm install
 ```
 
-### 2. Create a Firebase project
+### 3. Create a Firebase project
 
-1. Go to [Firebase Console](https://console.firebase.google.com/) → **Add project**
-2. Enable **Authentication** → Sign-in method → **Google**
-3. Add a **Web App** and copy the config object
-4. Enable **Firestore Database** (start in test mode for development)
+1. Go to [console.firebase.google.com](https://console.firebase.google.com)
+2. Click **Add project** → name it → Create
+3. Go to **Authentication** → Sign-in method → Enable **Google**
+4. Go to **Firestore Database** → Create database → Test mode
+5. Go to **Project Settings** → Your apps → **Web** → Register app → copy config
 
-### 3. Fill in Firebase config
+### 4. Add Firebase config
 
-Open `src/config/firebase.js` and replace the placeholder values:
+Open `src/config/firebase.js` and fill in your values:
 
 ```js
 const firebaseConfig = {
   apiKey: "YOUR_API_KEY",
   authDomain: "YOUR_AUTH_DOMAIN",
   projectId: "YOUR_PROJECT_ID",
-  ...
+  storageBucket: "YOUR_STORAGE_BUCKET",
+  messagingSenderId: "YOUR_MESSAGING_SENDER_ID",
+  appId: "YOUR_APP_ID",
 };
 ```
 
-### 4. Fill in Google OAuth Client IDs
+### 5. Add Google OAuth Client ID
 
-Open `src/components/GoogleSignInButton.js` and replace:
+Open `src/components/GoogleSignInButton.js` and fill in:
 
 ```js
-const ANDROID_CLIENT_ID = 'YOUR_ANDROID_CLIENT_ID';
-const IOS_CLIENT_ID    = 'YOUR_IOS_CLIENT_ID';
-const WEB_CLIENT_ID    = 'YOUR_WEB_CLIENT_ID';
+const WEB_CLIENT_ID = 'YOUR_WEB_CLIENT_ID.apps.googleusercontent.com';
 ```
 
-Get these from [Google Cloud Console](https://console.cloud.google.com/) → APIs & Services → Credentials.
-
-### 5. (Optional) Change the allowed domain
-
-Edit `src/config/domain.js`:
-
-```js
-export const ALLOWED_DOMAIN = '@hbplus.fit'; // change to your domain
+Get this from:
+```
+Firebase Console → Authentication → Sign-in method → Google → Web SDK configuration → Web client ID
 ```
 
 ### 6. Run the app
 
 ```bash
-# Web
-npm run web
+# Web (browser)
+npx expo start --web
 
 # Android emulator
-npm run android
+npx expo start --android
 
 # iOS simulator (macOS only)
-npm run ios
+npx expo start --ios
 ```
 
 ---
@@ -115,29 +118,34 @@ npm run ios
 User clicks "Continue with Google"
         │
         ▼
-Google OAuth popup / expo-auth-session
+Google OAuth popup opens (web) / expo-auth-session (mobile)
         │
         ▼
-Firebase verifies token → returns user.email
+User selects Google account
         │
         ▼
-Domain check: email.endsWith('@hbplus.fit') ?
-        │
-   YES  │  NO
-        │   └──► Sign out from Firebase
-        │         Show error: "Access restricted..."
-        ▼
-Save/update user in Firestore (uid, email, role, lastLogin)
+Firebase verifies the Google token
         │
         ▼
-Navigate to Dashboard (protected route)
+App checks email domain
+        │
+        ├── email ends with @hbplus.fit ?
+        │
+   YES  │                        NO
+        │                         │
+        ▼                         ▼
+Save user to Firestore     Sign out from Firebase
+Assign role (admin/user)   Show error message:
+Navigate to Dashboard      "Access restricted. Please
+                           login using your official
+                           domain email (@hbplus.fit)."
 ```
 
 ---
 
 ## How Domain Restriction Works
 
-The check lives in `src/config/domain.js`:
+The domain check is defined in `src/config/domain.js`:
 
 ```js
 export const ALLOWED_DOMAIN = '@hbplus.fit';
@@ -146,33 +154,59 @@ export const isAllowedDomain = (email = '') =>
   email.toLowerCase().endsWith(ALLOWED_DOMAIN.toLowerCase());
 ```
 
-Inside `AuthContext.js`, after a successful Google sign-in:
+The check runs in **two places** inside `src/context/AuthContext.js`:
 
+### 1. On every sign-in attempt
 ```js
+const email = result.user.email;
+
 if (!isAllowedDomain(email)) {
-  await signOut(auth);   // immediately revoke the Firebase session
+  await signOut(auth);   // revoke Firebase session immediately
+  setUser(null);
   setError('Access restricted. Please login using your official domain email.');
   return false;
 }
 ```
 
-The user is **signed out from Firebase immediately** — no token is retained.
+### 2. On every session restore (page refresh)
+```js
+onAuthStateChanged(auth, async (firebaseUser) => {
+  if (firebaseUser) {
+    if (!isAllowedDomain(firebaseUser.email)) {
+      await signOut(auth);  // kill any saved session that bypasses domain
+      return;
+    }
+    setUser(firebaseUser);
+  }
+});
+```
+
+This means:
+- `example@hbplus.fit` → ✅ Allowed → Dashboard
+- `example@gmail.com` → ❌ Blocked → Error message
+- No one can access the Dashboard by directly visiting the URL without a valid session
 
 ---
 
 ## Role-Based Access
 
-Roles (`admin` / `user`) are stored in Firestore under `users/{uid}.role`.
+Roles are stored in Firestore under `users/{uid}.role`:
 
-- New users get `role: 'user'` automatically.
-- To promote someone to admin, update their Firestore document manually or via an admin script.
-- The Dashboard renders an **Admin Panel** section only when `role === 'admin'`.
+| Role | Access |
+|---|---|
+| `user` | Default role for all new logins |
+| `admin` | Sees extra Admin Panel on Dashboard |
+
+To promote a user to admin, update their Firestore document:
+```
+Firestore → users → {uid} → role: "admin"
+```
 
 ---
 
 ## Protected Routes
 
-`AppNavigator.js` conditionally renders screens based on auth state:
+`AppNavigator.js` only renders the Dashboard if a valid user session exists:
 
 ```js
 {user ? (
@@ -182,12 +216,47 @@ Roles (`admin` / `user`) are stored in Firestore under `users/{uid}.role`.
 )}
 ```
 
-There is no way to navigate to Dashboard without a valid, domain-verified Firebase session.
+There is no way to navigate to the Dashboard without a valid, domain-verified Firebase session.
+
+---
+
+## Deployment
+
+The app is deployed on **Vercel** at:
+```
+https://hbplus-auth-pi.vercel.app
+```
+
+To deploy your own:
+1. Push code to GitHub
+2. Go to [vercel.com](https://vercel.com) → Import GitHub repo
+3. Click Deploy
+4. Add your Vercel domain to Firebase:
+   ```
+   Firebase Console → Authentication → Settings → Authorized domains → Add domain
+   ```
 
 ---
 
 ## Security Notes
 
-- Firebase ID tokens are managed entirely by the Firebase SDK (stored securely, auto-refreshed).
-- Domain check happens **server-side** in the sense that the Firebase session is revoked before any app state is set.
-- No sensitive keys are committed — all credentials go in `firebase.js` (git-ignored via `.env` pattern or kept out of version control).
+- Firebase ID tokens are managed by the Firebase SDK (auto-refreshed, stored securely)
+- Domain check runs on both sign-in AND session restore — no bypass possible
+- No sensitive credentials are hardcoded (use environment variables in production)
+- Protected routes prevent direct URL access without login
+
+---
+
+## Screenshots
+
+| Login Page | Dashboard Page |
+|---|---|
+| Google Sign-In button | User profile with role badge |
+| Domain restriction error | Account details panel |
+| Loading state | Sign out button |
+
+---
+
+## License
+
+MIT © 2026 HBPlus
