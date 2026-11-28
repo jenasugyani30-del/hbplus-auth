@@ -2,7 +2,7 @@
 
 A cross-platform application built with **React Native + Expo** that runs on **Android, iOS, and Web** with Google Authentication restricted to a specific email domain (`@hbplus.fit`).
 
-🔗 **Live Demo:** https://hbplus-auth-pi.vercel.app
+🔗 **Live Demo:** https://hbplus-auth-soqb.netlify.app
 
 ---
 
