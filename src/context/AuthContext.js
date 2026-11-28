@@ -27,7 +27,11 @@ export function AuthProvider({ children }) {
       if (firebaseUser) {
         // ── Enforce domain on EVERY session restore ──────────
         if (!isAllowedDomain(firebaseUser.email)) {
-          await signOut(auth); // kill the session immediately
+          await signOut(auth);
+          if (typeof window !== 'undefined') {
+            window.localStorage.clear();
+            window.sessionStorage.clear();
+          }
           setUser(null);
           setRole(null);
           setError(
@@ -65,7 +69,11 @@ export function AuthProvider({ children }) {
 
       // ── Domain check — block non @hbplus.fit emails ───────
       if (!isAllowedDomain(email)) {
-        await signOut(auth); // revoke Firebase session instantly
+        await signOut(auth);
+        if (typeof window !== 'undefined') {
+          window.localStorage.clear();
+          window.sessionStorage.clear();
+        }
         setUser(null);
         setRole(null);
         setError(
