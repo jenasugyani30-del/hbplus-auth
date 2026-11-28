@@ -6,6 +6,18 @@ A cross-platform application built with **React Native + Expo** that runs on **A
 
 ---
 
+## Testing Notes
+
+> **For testing purposes**, the allowed domain was temporarily changed to `@gmail.com` to verify the full login → dashboard flow works correctly. The domain has since been restored to `@hbplus.fit` for production.
+>
+> To test locally with your own Gmail account, change the domain in `src/config/domain.js`:
+> ```js
+> export const ALLOWED_DOMAIN = '@gmail.com'; // temporary for testing
+> ```
+> Change it back to `@hbplus.fit` after testing.
+
+---
+
 ## Tech Stack
 
 | Layer | Technology |
