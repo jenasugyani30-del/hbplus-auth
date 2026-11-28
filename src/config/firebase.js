@@ -8,12 +8,13 @@ import { getAuth, GoogleAuthProvider } from 'firebase/auth';
 import { getFirestore } from 'firebase/firestore';
 
 const firebaseConfig = {
-  apiKey: "YOUR_API_KEY",
-  authDomain: "YOUR_AUTH_DOMAIN",
-  projectId: "YOUR_PROJECT_ID",
-  storageBucket: "YOUR_STORAGE_BUCKET",
-  messagingSenderId: "YOUR_MESSAGING_SENDER_ID",
-  appId: "YOUR_APP_ID",
+  apiKey: "AIzaSyD3R0IpWbelgrLas7MDutXoSy0TucmN9lY",
+  authDomain: "hbplus-auth2026.firebaseapp.com",
+  projectId: "hbplus-auth2026",
+  storageBucket: "hbplus-auth2026.firebasestorage.app",
+  messagingSenderId: "978137734210",
+  appId: "1:978137734210:web:1f4ede02998fe43af321db",
+  measurementId: "G-CBS4WG6DQ2",
 };
 
 const app = initializeApp(firebaseConfig);

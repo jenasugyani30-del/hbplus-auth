@@ -17,9 +17,9 @@ import { useAuth } from '../context/AuthContext';
 WebBrowser.maybeCompleteAuthSession();
 
 // ── Replace with your own OAuth client IDs from Google Cloud Console ──
-const ANDROID_CLIENT_ID = 'YOUR_ANDROID_CLIENT_ID';
-const IOS_CLIENT_ID = 'YOUR_IOS_CLIENT_ID';
-const WEB_CLIENT_ID = 'YOUR_WEB_CLIENT_ID';
+const ANDROID_CLIENT_ID = '978137734210-4a1avdthss7nb6s81h2cqibsupcp81vd.apps.googleusercontent.com';
+const IOS_CLIENT_ID = '978137734210-4a1avdthss7nb6s81h2cqibsupcp81vd.apps.googleusercontent.com';
+const WEB_CLIENT_ID = '978137734210-4a1avdthss7nb6s81h2cqibsupcp81vd.apps.googleusercontent.com';
 
 export default function GoogleSignInButton() {
   const { signInWithGoogle, loading } = useAuth();

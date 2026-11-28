@@ -1,122 +1,202 @@
 // src/screens/LoginScreen.js
-import React from 'react';
+import React, { useMemo } from 'react';
 import {
   View,
   Text,
   StyleSheet,
   SafeAreaView,
-  TouchableOpacity,
+  Pressable,
+  ScrollView,
+  StatusBar,
   Platform,
+  useWindowDimensions,
 } from 'react-native';
 import { useAuth } from '../context/AuthContext';
 import GoogleSignInButton from '../components/GoogleSignInButton';
 import { ALLOWED_DOMAIN } from '../config/domain';
 
+/* Brand palette, sampled from the HB+ website:
+   white page, warm sand panels, rust primary, near-black type. */
+const BRAND = {
+  page: '#FFFFFF',
+  sand: '#F4F1E9',
+  sandDeep: '#E9E4D6',
+  rust: '#A33D1E',
+  rustPressed: '#8A3218',
+  ink: '#1B1A18',
+  muted: '#6B6862',
+  line: '#E4E0D5',
+  errorBg: '#FBEDE8',
+  errorText: '#8A2E14',
+};
+
+const WIDE_BREAKPOINT = 820;
+
 export default function LoginScreen() {
   const { error, setError } = useAuth();
+  const { width } = useWindowDimensions();
+  const isWide = width >= WIDE_BREAKPOINT;
+  const styles = useMemo(() => createStyles(isWide), [isWide]);
 
   return (
     <SafeAreaView style={styles.safe}>
-      <View style={styles.container}>
-
-        {/* ── Brand ── */}
-        <View style={styles.brand}>
-          <View style={styles.logoCircle}>
-            <Text style={styles.logoInitial}>H</Text>
+      <StatusBar barStyle="dark-content" backgroundColor={BRAND.page} />
+      <ScrollView
+        contentContainerStyle={styles.scroll}
+        keyboardShouldPersistTaps="handled"
+        showsVerticalScrollIndicator={false}
+      >
+        <View style={styles.layout}>
+          {/* Brand / welcome */}
+          <View style={styles.intro}>
+            <Text style={styles.wordmark} accessibilityRole="header">
+              HB<Text style={styles.wordmarkPlus}>+</Text>
+            </Text>
+            <Text style={styles.headline}>
+              {isWide ? 'Your team’s wellness workspace,\nin one place.' : 'Your team’s wellness workspace.'}
+            </Text>
+            <Text style={styles.lead}>
+              Sign in to see your sessions, programs and everything your care team has set up for you.
+            </Text>
           </View>
-          <Text style={styles.appName}>HBPlus</Text>
-          <Text style={styles.tagline}>Secure Workspace Portal</Text>
-        </View>
 
-        {/* ── Card ── */}
-        <View style={styles.card}>
-          <Text style={styles.cardTitle}>Welcome Back</Text>
-          <Text style={styles.cardSubtitle}>
-            Sign in with your {ALLOWED_DOMAIN} account to continue.
-          </Text>
+          {/* Sign-in panel */}
+          <View style={styles.panel}>
+            <Text style={styles.panelTitle}>Welcome back</Text>
+            <Text style={styles.panelSubtitle}>
+              Continue with your {ALLOWED_DOMAIN} Google account.
+            </Text>
 
-          {/* Error banner */}
-          {error ? (
-            <View style={styles.errorBox}>
-              <Text style={styles.errorIcon}>⚠️</Text>
-              <Text style={styles.errorText}>{error}</Text>
-              <TouchableOpacity onPress={() => setError(null)} style={styles.errorClose}>
-                <Text style={styles.errorCloseText}>✕</Text>
-              </TouchableOpacity>
+            {error ? (
+              <View style={styles.errorBox} accessibilityRole="alert">
+                <Text style={styles.errorText}>{error}</Text>
+                <Pressable
+                  onPress={() => setError(null)}
+                  hitSlop={10}
+                  accessibilityRole="button"
+                  accessibilityLabel="Dismiss message"
+                  style={({ pressed }) => [styles.errorDismiss, pressed && { opacity: 0.6 }]}
+                >
+                  <Text style={styles.errorDismissText}>Dismiss</Text>
+                </Pressable>
+              </View>
+            ) : null}
+
+            <View style={styles.buttonWrap}>
+              <GoogleSignInButton />
             </View>
-          ) : null}
 
-          <GoogleSignInButton />
-
-          <Text style={styles.hint}>
-            Only {ALLOWED_DOMAIN} accounts are permitted.
-          </Text>
+            <Text style={styles.hint}>
+              Can’t sign in? Check that you’re using your {ALLOWED_DOMAIN} address, not a personal one.
+            </Text>
+          </View>
         </View>
 
-        <Text style={styles.footer}>© {new Date().getFullYear()} HBPlus. All rights reserved.</Text>
-      </View>
+        <Text style={styles.footer}>
+          {'\u00A9'} {new Date().getFullYear()} HBPlus
+        </Text>
+      </ScrollView>
     </SafeAreaView>
   );
 }
 
-const styles = StyleSheet.create({
-  safe: { flex: 1, backgroundColor: '#0f0f1a' },
-  container: {
-    flex: 1,
-    justifyContent: 'center',
-    alignItems: 'center',
-    paddingHorizontal: 24,
-    gap: 32,
-  },
-  brand: { alignItems: 'center', gap: 10 },
-  logoCircle: {
-    width: 72,
-    height: 72,
-    borderRadius: 36,
-    backgroundColor: '#4f46e5',
-    justifyContent: 'center',
-    alignItems: 'center',
-    shadowColor: '#4f46e5',
-    shadowOffset: { width: 0, height: 8 },
-    shadowOpacity: 0.5,
-    shadowRadius: 16,
-    elevation: 8,
-  },
-  logoInitial: { color: '#fff', fontSize: 32, fontWeight: '800' },
-  appName: { color: '#ffffff', fontSize: 28, fontWeight: '700', letterSpacing: 1 },
-  tagline: { color: '#8b8ba7', fontSize: 14, letterSpacing: 0.5 },
+const createStyles = (isWide) =>
+  StyleSheet.create({
+    safe: {
+      flex: 1,
+      backgroundColor: BRAND.page,
+      paddingTop: Platform.OS === 'android' ? StatusBar.currentHeight : 0,
+    },
+    scroll: {
+      flexGrow: 1,
+      justifyContent: 'center',
+      alignItems: 'center',
+      paddingHorizontal: isWide ? 48 : 24,
+      paddingVertical: 32,
+    },
+    layout: {
+      width: '100%',
+      maxWidth: 1000,
+      flexDirection: isWide ? 'row' : 'column',
+      alignItems: isWide ? 'center' : 'stretch',
+      gap: isWide ? 64 : 32,
+    },
 
-  card: {
-    backgroundColor: '#1a1a2e',
-    borderRadius: 20,
-    padding: 32,
-    width: '100%',
-    maxWidth: 420,
-    alignItems: 'center',
-    gap: 20,
-    borderWidth: 1,
-    borderColor: '#2a2a45',
-    ...(Platform.OS === 'web' ? { boxShadow: '0 20px 60px rgba(0,0,0,0.4)' } : {}),
-  },
-  cardTitle: { color: '#ffffff', fontSize: 22, fontWeight: '700' },
-  cardSubtitle: { color: '#8b8ba7', fontSize: 14, textAlign: 'center', lineHeight: 20 },
+    intro: { flex: isWide ? 1 : undefined, gap: 16 },
+    wordmark: {
+      color: BRAND.ink,
+      fontSize: 40,
+      fontWeight: '700',
+      letterSpacing: -1,
+      marginBottom: isWide ? 24 : 8,
+    },
+    wordmarkPlus: { color: BRAND.rust },
+    headline: {
+      color: BRAND.ink,
+      fontSize: isWide ? 38 : 28,
+      lineHeight: isWide ? 46 : 36,
+      fontWeight: '500',
+      letterSpacing: -0.5,
+    },
+    lead: {
+      color: BRAND.muted,
+      fontSize: 16,
+      lineHeight: 25,
+      maxWidth: 440,
+    },
 
-  errorBox: {
-    backgroundColor: '#2d1b1b',
-    borderColor: '#ef4444',
-    borderWidth: 1,
-    borderRadius: 10,
-    padding: 14,
-    flexDirection: 'row',
-    alignItems: 'flex-start',
-    gap: 10,
-    width: '100%',
-  },
-  errorIcon: { fontSize: 16 },
-  errorText: { color: '#fca5a5', fontSize: 13, flex: 1, lineHeight: 18 },
-  errorClose: { padding: 2 },
-  errorCloseText: { color: '#fca5a5', fontSize: 14, fontWeight: '700' },
+    panel: {
+      flex: isWide ? 1 : undefined,
+      width: isWide ? undefined : '100%',
+      maxWidth: isWide ? 440 : undefined,
+      backgroundColor: BRAND.sand,
+      borderRadius: 24,
+      padding: isWide ? 36 : 28,
+      gap: 16,
+    },
+    panelTitle: {
+      color: BRAND.ink,
+      fontSize: 24,
+      fontWeight: '600',
+      letterSpacing: -0.3,
+    },
+    panelSubtitle: {
+      color: BRAND.muted,
+      fontSize: 15,
+      lineHeight: 22,
+      marginBottom: 4,
+    },
 
-  hint: { color: '#4a4a6a', fontSize: 12, textAlign: 'center' },
-  footer: { color: '#3a3a5a', fontSize: 12 },
-});
+    errorBox: {
+      backgroundColor: BRAND.errorBg,
+      borderLeftWidth: 3,
+      borderLeftColor: BRAND.rust,
+      borderRadius: 8,
+      paddingVertical: 12,
+      paddingHorizontal: 14,
+      gap: 6,
+    },
+    errorText: { color: BRAND.errorText, fontSize: 14, lineHeight: 20 },
+    errorDismiss: { alignSelf: 'flex-start' },
+    errorDismissText: {
+      color: BRAND.rust,
+      fontSize: 13,
+      fontWeight: '600',
+      textDecorationLine: 'underline',
+    },
+
+    buttonWrap: { marginTop: 4 },
+
+    hint: {
+      color: BRAND.muted,
+      fontSize: 13,
+      lineHeight: 19,
+      marginTop: 4,
+    },
+
+    footer: {
+      color: BRAND.muted,
+      fontSize: 12,
+      marginTop: 40,
+    },
+  });

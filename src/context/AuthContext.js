@@ -18,14 +18,24 @@ export const useAuth = () => useContext(AuthContext);
 
 export function AuthProvider({ children }) {
   const [user, setUser] = useState(null);
-  const [role, setRole] = useState(null);   // 'admin' | 'user'
+  const [role, setRole] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
 
-  // ── Listen to Firebase auth state ──────────────────────────
   useEffect(() => {
     const unsub = onAuthStateChanged(auth, async (firebaseUser) => {
       if (firebaseUser) {
+        // ── Enforce domain on EVERY session restore ──────────
+        if (!isAllowedDomain(firebaseUser.email)) {
+          await signOut(auth); // kill the session immediately
+          setUser(null);
+          setRole(null);
+          setError(
+            `Access restricted. Please login using your official domain email (${ALLOWED_DOMAIN}).`
+          );
+          setLoading(false);
+          return;
+        }
         const snap = await getDoc(doc(db, 'users', firebaseUser.uid));
         setRole(snap.exists() ? snap.data().role : 'user');
         setUser(firebaseUser);
@@ -38,7 +48,6 @@ export function AuthProvider({ children }) {
     return unsub;
   }, []);
 
-  // ── Google Sign-In (Web popup / Mobile credential) ─────────
   const signInWithGoogle = async (idToken = null) => {
     setError(null);
     setLoading(true);
@@ -48,15 +57,17 @@ export function AuthProvider({ children }) {
       if (Platform.OS === 'web') {
         result = await signInWithPopup(auth, googleProvider);
       } else {
-        // Mobile: caller passes idToken from expo-auth-session
         const credential = GoogleAuthProvider.credential(idToken);
         result = await signInWithCredential(auth, credential);
       }
 
       const email = result.user.email;
 
+      // ── Domain check — block non @hbplus.fit emails ───────
       if (!isAllowedDomain(email)) {
-        await signOut(auth);
+        await signOut(auth); // revoke Firebase session instantly
+        setUser(null);
+        setRole(null);
         setError(
           `Access restricted. Please login using your official domain email (${ALLOWED_DOMAIN}).`
         );
@@ -64,7 +75,7 @@ export function AuthProvider({ children }) {
         return false;
       }
 
-      // ── Persist / update user in Firestore ─────────────────
+      // ── Save user to Firestore ────────────────────────────
       const userRef = doc(db, 'users', result.user.uid);
       const snap = await getDoc(userRef);
       const assignedRole = snap.exists() ? snap.data().role : 'user';
