@@ -21,7 +21,7 @@ const ANDROID_CLIENT_ID = '978137734210-4a1avdthss7nb6s81h2cqibsupcp81vd.apps.go
 const IOS_CLIENT_ID = '978137734210-4a1avdthss7nb6s81h2cqibsupcp81vd.apps.googleusercontent.com';
 const WEB_CLIENT_ID = '978137734210-4a1avdthss7nb6s81h2cqibsupcp81vd.apps.googleusercontent.com';
 
-export default function GoogleSignInButton() {
+export default function GoogleSignInButton({ disabled: disabledProp = false }) {
   const { signInWithGoogle, loading } = useAuth();
 
   const [request, response, promptAsync] = Google.useAuthRequest({
@@ -51,7 +51,7 @@ export default function GoogleSignInButton() {
     <TouchableOpacity
       style={[styles.button, loading && styles.disabled]}
       onPress={handlePress}
-      disabled={loading || !request}
+      disabled={loading || !request || disabledProp}
       activeOpacity={0.85}
     >
       {loading ? (
