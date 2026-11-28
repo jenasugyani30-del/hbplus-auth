@@ -1,5 +1,5 @@
 // src/screens/LoginScreen.js
-import React, { useMemo, useState } from 'react';
+import React, { useMemo } from 'react';
 import {
   View,
   Text,
@@ -10,25 +10,20 @@ import {
   StatusBar,
   Platform,
   useWindowDimensions,
-  TextInput,
 } from 'react-native';
 import { useAuth } from '../context/AuthContext';
 import GoogleSignInButton from '../components/GoogleSignInButton';
-import { ALLOWED_DOMAIN, isAllowedDomain } from '../config/domain';
+import { ALLOWED_DOMAIN } from '../config/domain';
 
 const BRAND = {
   page: '#FFFFFF',
   sand: '#F4F1E9',
-  sandDeep: '#E9E4D6',
   rust: '#A33D1E',
-  rustPressed: '#8A3218',
   ink: '#1B1A18',
   muted: '#6B6862',
   line: '#E4E0D5',
   errorBg: '#FBEDE8',
   errorText: '#8A2E14',
-  successBg: '#EAF4EA',
-  successText: '#2e7d32',
 };
 
 const WIDE_BREAKPOINT = 820;
@@ -38,25 +33,6 @@ export default function LoginScreen() {
   const { width } = useWindowDimensions();
   const isWide = width >= WIDE_BREAKPOINT;
   const styles = useMemo(() => createStyles(isWide), [isWide]);
-  const [email, setEmail] = useState('');
-  const [emailError, setEmailError] = useState('');
-  const [ready, setReady] = useState(false);
-
-  const handleEmailCheck = () => {
-    const trimmed = email.trim().toLowerCase();
-    if (!trimmed) {
-      setEmailError('Please enter your email address.');
-      setReady(false);
-      return;
-    }
-    if (!isAllowedDomain(trimmed)) {
-      setEmailError(`Only ${ALLOWED_DOMAIN} accounts are allowed. Please use your official HB Plus email.`);
-      setReady(false);
-      return;
-    }
-    setEmailError('');
-    setReady(true);
-  };
 
   return (
     <SafeAreaView style={styles.safe}>
@@ -67,7 +43,6 @@ export default function LoginScreen() {
         showsVerticalScrollIndicator={false}
       >
         <View style={styles.layout}>
-          {/* Brand / welcome */}
           <View style={styles.intro}>
             <Text style={styles.wordmark} accessibilityRole="header">
               HB<Text style={styles.wordmarkPlus}>+</Text>
@@ -80,18 +55,17 @@ export default function LoginScreen() {
             </Text>
           </View>
 
-          {/* Sign-in panel */}
           <View style={styles.panel}>
             <Text style={styles.panelTitle}>Welcome back</Text>
             <Text style={styles.panelSubtitle}>
-              Enter your {ALLOWED_DOMAIN} email to continue.
+              Use your {ALLOWED_DOMAIN} Google account to sign in.
             </Text>
 
-            {(error || emailError) ? (
+            {error ? (
               <View style={styles.errorBox} accessibilityRole="alert">
-                <Text style={styles.errorText}>{emailError || error}</Text>
+                <Text style={styles.errorText}>{error}</Text>
                 <Pressable
-                  onPress={() => { setError(null); setEmailError(''); setReady(false); }}
+                  onPress={() => setError(null)}
                   hitSlop={10}
                   accessibilityRole="button"
                   accessibilityLabel="Dismiss message"
@@ -102,33 +76,13 @@ export default function LoginScreen() {
               </View>
             ) : null}
 
-            {ready && !emailError ? (
-              <View style={styles.successBox}>
-                <Text style={styles.successText}>✓ Email verified. Click the button to sign in.</Text>
-              </View>
-            ) : null}
-
-            <TextInput
-              style={[styles.input, emailError ? styles.inputError : ready ? styles.inputSuccess : null]}
-              placeholder={`yourname${ALLOWED_DOMAIN}`}
-              placeholderTextColor={BRAND.muted}
-              value={email}
-              onChangeText={(t) => { setEmail(t); setReady(false); setEmailError(''); setError(null); }}
-              onBlur={handleEmailCheck}
-              autoCapitalize="none"
-              keyboardType="email-address"
-              autoComplete="email"
-            />
-
             <View style={styles.buttonWrap}>
-              <GoogleSignInButton disabled={!ready} />
+              <GoogleSignInButton />
             </View>
 
-            {!ready && !emailError && (
-              <Text style={styles.hint}>
-                Enter your {ALLOWED_DOMAIN} email above to enable sign in.
-              </Text>
-            )}
+            <Text style={styles.hint}>
+              Only {ALLOWED_DOMAIN} accounts are allowed.
+            </Text>
           </View>
         </View>
 
@@ -161,7 +115,6 @@ const createStyles = (isWide) =>
       alignItems: isWide ? 'center' : 'stretch',
       gap: isWide ? 64 : 32,
     },
-
     intro: { flex: isWide ? 1 : undefined, gap: 16 },
     wordmark: {
       color: BRAND.ink,
@@ -184,7 +137,6 @@ const createStyles = (isWide) =>
       lineHeight: 25,
       maxWidth: 440,
     },
-
     panel: {
       flex: isWide ? 1 : undefined,
       width: isWide ? undefined : '100%',
@@ -206,24 +158,6 @@ const createStyles = (isWide) =>
       lineHeight: 22,
       marginBottom: 4,
     },
-
-    input: {
-      backgroundColor: BRAND.page,
-      borderWidth: 1.5,
-      borderColor: BRAND.line,
-      borderRadius: 10,
-      paddingVertical: 12,
-      paddingHorizontal: 14,
-      fontSize: 15,
-      color: BRAND.ink,
-    },
-    inputError: {
-      borderColor: BRAND.rust,
-    },
-    inputSuccess: {
-      borderColor: '#2e7d32',
-    },
-
     errorBox: {
       backgroundColor: BRAND.errorBg,
       borderLeftWidth: 3,
@@ -241,26 +175,13 @@ const createStyles = (isWide) =>
       fontWeight: '600',
       textDecorationLine: 'underline',
     },
-
-    successBox: {
-      backgroundColor: BRAND.successBg,
-      borderLeftWidth: 3,
-      borderLeftColor: '#2e7d32',
-      borderRadius: 8,
-      paddingVertical: 10,
-      paddingHorizontal: 14,
-    },
-    successText: { color: BRAND.successText, fontSize: 14 },
-
     buttonWrap: { marginTop: 4 },
-
     hint: {
       color: BRAND.muted,
       fontSize: 13,
       lineHeight: 19,
       marginTop: 4,
     },
-
     footer: {
       color: BRAND.muted,
       fontSize: 12,
