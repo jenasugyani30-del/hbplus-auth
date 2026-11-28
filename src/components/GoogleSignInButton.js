@@ -62,7 +62,7 @@ export default function GoogleSignInButton() {
           <View style={styles.logoBox}>
             <Text style={styles.logoText}>G</Text>
           </View>
-          <Text style={styles.label}>Continue with Google</Text>
+          <Text style={styles.label}>Login with HB Plus Account</Text>
         </View>
       )}
     </TouchableOpacity>
